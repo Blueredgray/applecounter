@@ -18,6 +18,7 @@ from .counting.counter import AppleCounter, CountResult
 from .data.mot import mot_identity_stats, read_mot_gt
 from .detect.base import build_detector
 from .detect.cache import DetectionCache
+from .eval.count_audit import count_audit
 from .eval.metrics import counting_metrics, detection_metrics, tracking_metrics
 from .eval.mot import motchallenge_metrics
 from .track import build_tracker
@@ -101,6 +102,16 @@ def _tree_map_for_run(cfg: Config, points: np.ndarray, detections: np.ndarray,
     if str(cfg.get("trees.method", "auto")).lower() == "none":
         return None
     return build_tree_map(points, cfg, video_name=video_name, detections=detections)
+
+
+def _tracking_metrics(pred_frames, gt_frames, iou_thr: float) -> dict:
+    try:
+        return motchallenge_metrics(pred_frames, gt_frames, iou_thr=iou_thr)
+    except ImportError:
+        logger.warning("motmetrics is unavailable; using internal MOTA fallback")
+        metrics = tracking_metrics(pred_frames, gt_frames, iou_thr=iou_thr)
+        metrics["metric_backend"] = "internal"
+        return metrics
 
 
 def run_video(cfg: Config, video_path: str, out_dir: str, gt_dir: Optional[str] = None) -> dict:
@@ -293,7 +304,8 @@ def run_video(cfg: Config, video_path: str, out_dir: str, gt_dir: Optional[str] 
         except Exception as exc:
             logger.warning("прогноз урожая не рассчитан: %s", exc)
 
-    det_metrics = track_metrics = count_metrics = None
+    merged_ids = {tid: r.track_id for r in counts.records for tid in r.merged_ids}
+    det_metrics = track_metrics = count_metrics = audit = None
     if gt is not None and (gt.per_frame or gt.counts):
         common = sorted(set(preds_by_frame) & set(gt.per_frame))
         if common:
@@ -304,14 +316,14 @@ def run_video(cfg: Config, video_path: str, out_dir: str, gt_dir: Optional[str] 
             if gt.tracking_valid:
                 pred_eval = [pred_tracks_by_frame.get(f, {}) for f in common]
                 gt_eval = [gt.tracks[f] for f in common]
-                try:
-                    track_metrics = motchallenge_metrics(
-                        pred_eval, gt_eval, iou_thr=float(cfg.get("eval.iou_match", 0.5)),
-                    )
-                except ImportError:
-                    logger.warning("motmetrics is unavailable; using internal MOTA fallback")
-                    track_metrics = tracking_metrics(pred_eval, gt_eval)
-                    track_metrics["metric_backend"] = "internal"
+                track_metrics = _tracking_metrics(
+                    pred_eval, gt_eval, iou_thr=float(cfg.get("eval.iou_match", 0.5)),
+                )
+                audit = count_audit(
+                    pred_eval, gt_eval, (record.track_id for record in counts.records),
+                    merged_ids=merged_ids,
+                    iou_thr=float(cfg.get("eval.iou_match", 0.5)),
+                )
                 track_metrics["n_pred"] = int(sum(len(x) for x in pred_eval))
         if gt.counts:
             count_metrics = counting_metrics(
@@ -374,6 +386,8 @@ def run_video(cfg: Config, video_path: str, out_dir: str, gt_dir: Optional[str] 
         },
         "detection_metrics": det_metrics,
         "tracking_metrics": track_metrics,
+        "count_audit": audit,
+        "merged_track_ids": {str(k): v for k, v in merged_ids.items()},
         "count_metrics": count_metrics,
         "gt_identity_stats": gt.identity_stats if gt is not None else {},
         "timing": {
@@ -517,7 +531,7 @@ def evaluate_run(run_dir: str, gt_dir: str, cfg: Optional[Config] = None,
         pred_counts, gt.counts, tolerance=int(cfg.get("eval.count_tolerance", 3)),
     ) if gt.counts else None
     result = {"run": str(run), "gt": str(gt_dir), "count_metrics": count_m,
-              "tracking_metrics": None, "gt_identity_stats": gt.identity_stats}
+              "tracking_metrics": None, "gt_identity_stats": gt.identity_stats, "count_audit": None}
 
     tracks_frame = run / "tracks_frame.csv"
     if tracks_frame.exists() and gt.tracking_valid:
@@ -530,10 +544,24 @@ def evaluate_run(run_dir: str, gt_dir: str, cfg: Optional[Config] = None,
         common = sorted(set(pred_frames) & set(gt.tracks))
         # Include GT-only frames so misses are counted.
         common = sorted(set(common) | set(gt.tracks))
-        result["tracking_metrics"] = motchallenge_metrics(
+        result["tracking_metrics"] = _tracking_metrics(
             [pred_frames.get(f, {}) for f in common], [gt.tracks[f] for f in common],
             iou_thr=float(cfg.get("eval.iou_match", 0.5)),
         )
+        # Older runs do not preserve which fragments were merged into each ID.
+        summary_path = run / "summary.json"
+        frame_path = run / "per_frame.csv"
+        if summary_path.exists() and frame_path.exists():
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            processed = set(pd.read_csv(frame_path, usecols=["frame"])["frame"])
+            scope = sorted(processed.intersection(gt.tracks))
+            if scope and "merged_track_ids" in summary:
+                result["count_audit"] = count_audit(
+                    [pred_frames.get(f, {}) for f in scope], [gt.tracks[f] for f in scope],
+                    tracks["track_id"].astype(int),
+                    iou_thr=float(cfg.get("eval.iou_match", 0.5)),
+                    merged_ids={int(k): int(v) for k, v in summary["merged_track_ids"].items()},
+                )
     target = Path(out_path) if out_path else run / "eval.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

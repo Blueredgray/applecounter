@@ -52,6 +52,7 @@ def test_merge_fragments_same_apple():
     c.update(3, [_view(2, [104, 102, 116, 114])])
     res = c.finalize(None, None, merge_dist=14.0)
     assert res.total == 1
+    assert res.records[0].merged_ids == [2]
 
 
 def test_no_merge_of_distinct_apples():

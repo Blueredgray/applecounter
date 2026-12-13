@@ -85,6 +85,7 @@ def test_evaluate_run_command(tiny_run, tiny_synth, tmp_path):
 
     result = evaluate_run(tiny_run["_out"], tiny_synth["gt_dir"], load_config())
     assert result["count_metrics"] is not None
+    assert result["count_audit"] == tiny_run["count_audit"]
     assert (Path(tiny_run["_out"]) / "eval.json").exists()
 
 
@@ -105,3 +106,23 @@ def test_yield_command(tiny_run, tmp_path):
     assert code == 0
     data = json.loads((tmp_path / "yield.json").read_text(encoding="utf-8"))
     assert data["total_kg"] > 0
+
+
+def test_count_audit_uses_final_counts(tiny_run):
+    saved = json.loads((Path(tiny_run["_out"]) / "summary.json").read_text())
+    audit = saved["count_audit"]
+    assert audit["counted_ids_in_scope"] + audit["counted_ids_outside_scope"] == saved["total_apples"]
+    assert 0 < audit["matched_pairs"] <= min(audit["gt_ids"], audit["counted_ids_in_scope"])
+
+
+def test_saved_audit_without_motmetrics(tiny_run, tiny_synth, monkeypatch, tmp_path):
+    from applecounter import pipeline
+
+    def missing_backend(*args, **kwargs):
+        raise ImportError("motmetrics unavailable")
+
+    monkeypatch.setattr(pipeline, "motchallenge_metrics", missing_backend)
+    result = pipeline.evaluate_run(tiny_run["_out"], tiny_synth["gt_dir"], load_config(),
+                                   out_path=str(tmp_path / "eval.json"))
+    assert result["tracking_metrics"]["metric_backend"] == "internal"
+    assert result["count_audit"] == tiny_run["count_audit"]

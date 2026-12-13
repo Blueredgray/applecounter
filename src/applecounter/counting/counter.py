@@ -25,6 +25,7 @@ class TrackRecord:
     world_center: np.ndarray
     tree_id: int = 0
     mean_conf: float = 0.0
+    merged_ids: List[int] = field(default_factory=list)
 
     @property
     def counted(self) -> bool:
@@ -198,6 +199,7 @@ class AppleCounter:
             keep = target[0]
             keep.first_frame = min(keep.first_frame, rec.first_frame)
             keep.last_frame = max(keep.last_frame, rec.last_frame)
+            keep.merged_ids.extend([rec.track_id, *rec.merged_ids])
             keep.n_obs += rec.n_obs
             keep.mean_conf = max(keep.mean_conf, rec.mean_conf)
         merged = [rep[0] for rep in reps]
