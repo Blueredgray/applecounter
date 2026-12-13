@@ -60,8 +60,34 @@ def test_mot_coverage(tmp_path):
     b.add(0, B)
     gt = tmp_path / "gt.txt"
     gt.write_text("1,1,0,0,7,7,1,1,1\n1,2,20,0,7,7,1,1,1\n")
-    report = compare(a.save(tmp_path/"a.npz"), b.save(tmp_path/"b.npz"), gt)
+    report = compare(a.save(tmp_path/"a.npz"), b.save(tmp_path/"b.npz"), gt, by_size=True)
+    assert report["by_size"]["augment"]["groups"]["small"]["covered"] == 2
     assert report["only_primary"] == report["only_secondary"] == 1
     assert report["results"]["augment"]["f1"] == 1
     assert report["at_conf_035"]["augment"]["tp"] == 1
     assert report["at_conf_035"]["score"]["tp"] == 2
+
+
+def test_resolution_protocol_checks():
+    import runpy
+    from pathlib import Path
+    from copy import deepcopy
+
+    check = runpy.run_path(str(Path(__file__).parents[1] / "scripts/compare_fusion.py"))["check_resolution_pair"]
+    a = DetectionCache({"weights_sha256": "a"*64, "device": "cpu",
+                        "packages": dict(torch="2", ultralytics="8", python="3", numpy="1"),
+                        "detector": {"name": "yolo", "yolo": dict(imgsz=640, conf=.25, iou=.45,
+                                     class_id=0, half=False, augment=False, max_det=300)}})
+    b = deepcopy(a)
+    with pytest.raises(ValueError):
+        check(a, b)
+    b.metadata["detector"]["yolo"]["imgsz"] = 1280
+    assert check(a, b)["sizes"] == [640, 1280]
+    for key, value in (("weights_sha256", "b"*64), ("device", "mps"), ("packages", {})):
+        changed = deepcopy(b)
+        changed.metadata[key] = value
+        with pytest.raises(ValueError):
+            check(a, changed)
+    b.metadata["detector"]["yolo"]["conf"] = .5
+    with pytest.raises(ValueError):
+        check(a, b)

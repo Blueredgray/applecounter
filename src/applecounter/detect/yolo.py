@@ -43,6 +43,7 @@ class YoloDetector(Detector):  # pragma: no cover - требует ultralytics
         self.conf = float(ycfg.get("conf", 0.25))
         self.iou = float(ycfg.get("iou", 0.45))
         self.class_id = ycfg.get("class_id", None)
+        self.predict_options = {k: ycfg[k] for k in ("max_det", "half", "augment") if k in ycfg}
         self.device = str(cfg.get("project.device", "auto"))
 
     def detect(self, image: np.ndarray) -> np.ndarray:
@@ -50,7 +51,8 @@ class YoloDetector(Detector):  # pragma: no cover - требует ultralytics
             return EMPTY_DETECTIONS.copy()
         device = None if self.device == "auto" else self.device
         results = self.model.predict(
-            image, imgsz=self.imgsz, conf=self.conf, iou=self.iou, verbose=False, device=device
+            image, imgsz=self.imgsz, conf=self.conf, iou=self.iou, verbose=False, device=device,
+            **self.predict_options,
         )
         if not results:
             return EMPTY_DETECTIONS.copy()
