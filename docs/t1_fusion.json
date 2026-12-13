@@ -1,0 +1,100 @@
+{
+  "at_conf_035": {
+    "primary": {
+      "tp": 18356,
+      "fp": 4929,
+      "fn": 29755,
+      "f1": 0.5142024763292061,
+      "any_overlap_ids": 546
+    },
+    "secondary": {
+      "tp": 15947,
+      "fp": 2666,
+      "fn": 32164,
+      "f1": 0.4779989209280019,
+      "any_overlap_ids": 494
+    },
+    "augment": {
+      "tp": 19321,
+      "fp": 5553,
+      "fn": 28790,
+      "f1": 0.5294512571076249,
+      "any_overlap_ids": 576
+    },
+    "coords": {
+      "tp": 19752,
+      "fp": 5122,
+      "fn": 28359,
+      "f1": 0.5412619031307803,
+      "any_overlap_ids": 575
+    },
+    "score": {
+      "tp": 19960,
+      "fp": 5912,
+      "fn": 28151,
+      "f1": 0.5395834178122001,
+      "any_overlap_ids": 579
+    },
+    "blend": {
+      "tp": 20455,
+      "fp": 5417,
+      "fn": 27656,
+      "f1": 0.5529648703080438,
+      "any_overlap_ids": 578
+    }
+  },
+  "sha256": {
+    "primary": "2c47c0ddc93f41ba97fae2cfa66d7a81c80907474163b9722b348e6166ab01eb",
+    "secondary": "a02d114ef9358c0be7af81b6fa9c816b3f407d1a9349e5b2d3964fd4da24f8c1",
+    "gt": "e92f2ce33cd44f920a7dc48cfa7eb659e849d43a08761f4f67e455d021376cac"
+  },
+  "frames": 1290,
+  "results": {
+    "primary": {
+      "tp": 20704,
+      "fp": 7987,
+      "fn": 27407,
+      "f1": 0.5391526262336919,
+      "any_overlap_ids": 607
+    },
+    "secondary": {
+      "tp": 18745,
+      "fp": 4420,
+      "fn": 29366,
+      "f1": 0.5259835007576182,
+      "any_overlap_ids": 549
+    },
+    "augment": {
+      "tp": 22434,
+      "fp": 9515,
+      "fn": 25677,
+      "f1": 0.5604296777416937,
+      "any_overlap_ids": 633
+    },
+    "coords": {
+      "tp": 22956,
+      "fp": 8993,
+      "fn": 25155,
+      "f1": 0.5734698975768174,
+      "any_overlap_ids": 633
+    },
+    "score": {
+      "tp": 22434,
+      "fp": 9515,
+      "fn": 25677,
+      "f1": 0.5604296777416937,
+      "any_overlap_ids": 633
+    },
+    "blend": {
+      "tp": 22956,
+      "fp": 8993,
+      "fn": 25155,
+      "f1": 0.5734698975768174,
+      "any_overlap_ids": 633
+    }
+  },
+  "both": 523,
+  "only_primary": 84,
+  "only_secondary": 26,
+  "neither": 306
+}
