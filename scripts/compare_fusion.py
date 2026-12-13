@@ -58,7 +58,8 @@ def check_resolution_pair(a, b):
             "versions": protocols[0][2], "settings": protocols[0][3]}
 
 
-def compare(primary: Path, secondary: Path, gt_file: Path, *, by_size=False, resolution=False):
+def compare(primary: Path, secondary: Path, gt_file: Path, *, by_size=False, resolution=False,
+            confirmation=False):
     a, b = DetectionCache.load(primary), DetectionCache.load(secondary)
     protocol = check_resolution_pair(a, b) if resolution else None
     video = a.metadata.get("video") or {}
@@ -70,6 +71,8 @@ def compare(primary: Path, secondary: Path, gt_file: Path, *, by_size=False, res
     if any(min(frame) < 0 or len(frame) != len(detections[t]) for t, frame in gt.items()):
         raise ValueError("Invalid or duplicate MOT identities")
     modes = ("augment", "coords", "score", "blend")
+    if confirmation:
+        modes += ("weak", "refine", "confirm")
     caches = {mode: fuse_caches(a, b, mode=mode) for mode in modes}
     results = {}
     results["primary"], left = measure(a, gt)
@@ -83,6 +86,12 @@ def compare(primary: Path, secondary: Path, gt_file: Path, *, by_size=False, res
             "both": len(left & right), "only_primary": len(left - right),
             "only_secondary": len(right - left), "neither": len(set().union(*gt.values()) - left - right)}
 
+    if confirmation:
+        report["crossed_035"] = {
+            name: sum(int(np.count_nonzero((boxes[:, 4] < .35) & (caches[name].get(t)[:, 4] >= .35)))
+                      for t, boxes in a.items())
+            for name in ("weak", "refine", "confirm")
+        }
     if protocol:
         report["resolution"] = protocol
     if by_size or resolution:
@@ -100,6 +109,7 @@ if __name__ == "__main__":
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--by-size", action="store_true", help="Include recall by median GT object size")
     parser.add_argument("--resolution", action="store_true", help="Require a controlled resolution comparison")
+    parser.add_argument("--confirmation", action="store_true", help="Also test primary-only fusion modes")
     args = parser.parse_args()
     print(json.dumps(compare(args.primary, args.secondary, args.gt, by_size=args.by_size,
-                             resolution=args.resolution), indent=2))
+                             resolution=args.resolution, confirmation=args.confirmation), indent=2))

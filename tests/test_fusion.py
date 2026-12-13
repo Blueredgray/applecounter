@@ -60,7 +60,9 @@ def test_mot_coverage(tmp_path):
     b.add(0, B)
     gt = tmp_path / "gt.txt"
     gt.write_text("1,1,0,0,7,7,1,1,1\n1,2,20,0,7,7,1,1,1\n")
-    report = compare(a.save(tmp_path/"a.npz"), b.save(tmp_path/"b.npz"), gt, by_size=True)
+    report = compare(a.save(tmp_path/"a.npz"), b.save(tmp_path/"b.npz"), gt, by_size=True, confirmation=True)
+    assert report["crossed_035"] == {"weak": 1, "refine": 0, "confirm": 1}
+    assert report["results"]["weak"] == report["results"]["primary"]
     assert report["by_size"]["augment"]["groups"]["small"]["covered"] == 2
     assert report["only_primary"] == report["only_secondary"] == 1
     assert report["results"]["augment"]["f1"] == 1
@@ -91,3 +93,17 @@ def test_resolution_protocol_checks():
     b.metadata["detector"]["yolo"]["conf"] = .5
     with pytest.raises(ValueError):
         check(a, b)
+
+
+@pytest.mark.parametrize("mode", ["weak", "refine", "confirm"])
+def test_confirmation_preserves_primary_rows(mode):
+    assert fuse_frame(A[:0], B, mode=mode).shape == (0, 6)
+    assert np.array_equal(fuse_frame(A, B[:0], mode=mode), A)
+    result = fuse_frame(A, B, mode=mode)
+    assert len(result) == 1
+    assert result[0, 0] == (0 if mode == "weak" else 2.25)
+    assert result[0, 4] == (.25 if mode == "refine" else .75)
+    for score in (.35, .6):
+        strong = A.copy()
+        strong[0, 4] = score
+        assert fuse_frame(strong, B, mode=mode)[0, 4] == strong[0, 4]

@@ -9,8 +9,9 @@ from ..utils.geometry import iou_matrix
 
 
 def fuse_frame(primary, secondary, *, mode="augment", threshold=0.4):
-    """Preserve primary detections, adding only isolated secondary detections."""
-    if mode not in ("augment", "coords", "score", "blend"):
+    """Fuse one-to-one overlaps. Confirmation modes keep only primary rows."""
+    primary_only = mode in ("weak", "refine", "confirm")
+    if not primary_only and mode not in ("augment", "coords", "score", "blend"):
         raise ValueError("Unknown fusion mode")
     if not 0 < threshold <= 1:
         raise ValueError("Expected 0 < threshold <= 1")
@@ -21,7 +22,7 @@ def fuse_frame(primary, secondary, *, mode="augment", threshold=0.4):
                 or np.any(boxes[:, 4] <= 0) or np.any(boxes[:, 4] > 1)):
             raise ValueError("Expected Nx6 valid xyxy, confidence in (0,1], class 0")
     if not len(a) or not len(b):
-        return np.concatenate([a, b])
+        return a.copy() if primary_only else np.concatenate([a, b])
     overlap = iou_matrix(a[:, :4], b[:, :4])
     result = a.copy()
     if mode != "augment":
@@ -30,10 +31,12 @@ def fuse_frame(primary, secondary, *, mode="augment", threshold=0.4):
         for i, j in zip(rows, cols):
             if scores[i, j] > 0:
                 x, y = a[i, 4], b[j, 4]
-                if mode in ("coords", "blend"):
+                if mode in ("coords", "blend", "refine", "confirm"):
                     result[i, :4] = (x * a[i, :4] + y * b[j, :4]) / (x + y)
-                if mode in ("score", "blend"):
+                if mode in ("score", "blend") or (mode in ("weak", "confirm") and x < np.float32(0.35)):
                     result[i, 4] = max(x, y)
+    if primary_only:
+        return result
     return np.concatenate([result, b[overlap.max(axis=0) < threshold]])
 
 
