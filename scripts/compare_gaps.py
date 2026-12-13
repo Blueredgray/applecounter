@@ -12,9 +12,10 @@ import numpy as np
 from applecounter.data.mot import mot_identity_stats, read_mot_gt
 from applecounter.eval.gap_fill import fill_gaps
 from applecounter.eval.mot import motchallenge_metrics
+from applecounter.eval.relink import relink
 
 
-def compare(run: Path, gt_file: Path, max_gap: int = 5) -> dict:
+def compare(run: Path, gt_file: Path, max_gap: int = 5, *, stitch: bool = False) -> dict:
     frame_file = run / "per_frame.csv"
     track_file = run / "tracks_frame.csv"
     with frame_file.open(newline="") as stream:
@@ -41,13 +42,22 @@ def compare(run: Path, gt_file: Path, max_gap: int = 5) -> dict:
     if not mot_identity_stats({i: gt[i] for i in indexes})["tracking_gt_valid"]:
         raise ValueError("Expected persistent GT identities")
     result = {}
-    variants = {"raw": frames, "linear": fill_gaps(frames, max_gap, None),
-                "guarded": fill_gaps(frames, max_gap, 0.5),
-                "supported": fill_gaps(frames, max_gap, 0.5, supported=True)}
+    links = {}
+    if stitch:
+        variants = {"raw": frames}
+        for name in ("static", "local"):
+            variants[name], links[name] = relink(frames, max_gap=max_gap, compensate=name == "local")
+    else:
+        variants = {"raw": frames, "linear": fill_gaps(frames, max_gap, None),
+                    "guarded": fill_gaps(frames, max_gap, 0.5),
+                    "supported": fill_gaps(frames, max_gap, 0.5, supported=True)}
     for label, pred in variants.items():
         scores = motchallenge_metrics(pred, [gt[i] for i in indexes])
         result[label] = {k: scores[k] for k in ("mota", "idf1", "fp", "fn", "id_switches", "n_gt")}
         result[label].update(observations=sum(map(len, pred)), ids=len(set().union(*pred)))
+        if stitch:
+            result[label]["links"] = links.get(label, [])
+            result[label]["signed_error"] = result[label]["ids"] - scores["n_gt"]
     return {"frames": len(indexes), "first_frame": indexes[0], "max_gap": max_gap,
             "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in (frame_file, track_file, gt_file)}, "results": result}
@@ -58,5 +68,6 @@ if __name__ == "__main__":
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--gt", type=Path, required=True, help="MOT gt.txt")
     parser.add_argument("--max-gap", type=int, default=5)
+    parser.add_argument("--stitch", action="store_true", help="Compare ID stitching instead of interpolation")
     args = parser.parse_args()
-    print(json.dumps(compare(args.run, args.gt, args.max_gap), indent=2, allow_nan=False))
+    print(json.dumps(compare(args.run, args.gt, args.max_gap, stitch=args.stitch), indent=2, allow_nan=False))
