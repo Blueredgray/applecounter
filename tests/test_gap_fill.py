@@ -32,10 +32,7 @@ def test_no_cross_id_or_cascading_veto():
 
 
 def test_saved_mot_comparison(tmp_path):
-    import runpy
-    from pathlib import Path
-
-    compare = runpy.run_path(str(Path(__file__).parents[1] / "scripts/compare_gaps.py"))["compare"]
+    from applecounter.experiments.trajectories import compare
     gt = tmp_path / "gt.txt"
     gt.write_text("".join(f"{i},1,0,0,6,6,1,1,1\n" for i in (3, 4, 5)))
     frame_file = tmp_path / "per_frame.csv"

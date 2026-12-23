@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from typing import Mapping, Sequence
 
 import numpy as np
-from scipy.optimize import linear_sum_assignment
+from ..utils.matching import match_iou
 
 
 def size_recall(gt: Sequence[Mapping[int, np.ndarray]], detections: Sequence[np.ndarray],
@@ -41,10 +41,8 @@ def size_recall(gt: Sequence[Mapping[int, np.ndarray]], detections: Sequence[np.
         intersection = np.prod(np.maximum(rb - lt, 0), axis=2)
         pred_area = np.prod(pred[:, 2:] - pred[:, :2], axis=1)
         iou = intersection / (area[:, None] + pred_area - intersection)
-        scores = np.where(iou >= iou_threshold, min(iou.shape) + 1 + iou, 0)
-        rows, cols = linear_sum_assignment(scores, maximize=True)
         ids = list(truth)
-        hits.update(ids[i] for i, j in zip(rows, cols) if scores[i, j] > 0)
+        hits.update(ids[i] for i, _ in match_iou(iou, iou_threshold))
 
     groups = {"small": [], "medium": [], "large": [], "all": list(sizes)}
     for tid, sides in sizes.items():

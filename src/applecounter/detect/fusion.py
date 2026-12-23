@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.optimize import linear_sum_assignment
 
 from .cache import DetectionCache
 from ..utils.geometry import iou_matrix
+from ..utils.matching import match_iou
 
 
 def fuse_frame(primary, secondary, *, mode="augment", threshold=0.4):
@@ -26,15 +26,12 @@ def fuse_frame(primary, secondary, *, mode="augment", threshold=0.4):
     overlap = iou_matrix(a[:, :4], b[:, :4])
     result = a.copy()
     if mode != "augment":
-        scores = np.where(overlap >= threshold, min(overlap.shape) + 1 + overlap.astype(float), 0)
-        rows, cols = linear_sum_assignment(scores, maximize=True)
-        for i, j in zip(rows, cols):
-            if scores[i, j] > 0:
-                x, y = a[i, 4], b[j, 4]
-                if mode in ("coords", "blend", "refine", "confirm"):
-                    result[i, :4] = (x * a[i, :4] + y * b[j, :4]) / (x + y)
-                if mode in ("score", "blend") or (mode in ("weak", "confirm") and x < np.float32(0.35)):
-                    result[i, 4] = max(x, y)
+        for i, j in match_iou(overlap, threshold):
+            x, y = a[i, 4], b[j, 4]
+            if mode in ("coords", "blend", "refine", "confirm"):
+                result[i, :4] = (x * a[i, :4] + y * b[j, :4]) / (x + y)
+            if mode in ("score", "blend") or (mode in ("weak", "confirm") and x < np.float32(0.35)):
+                result[i, 4] = max(x, y)
     if primary_only:
         return result
     return np.concatenate([result, b[overlap.max(axis=0) < threshold]])

@@ -1,5 +1,3 @@
-from pathlib import Path
-import runpy
 from types import SimpleNamespace
 
 import cv2
@@ -11,7 +9,7 @@ from applecounter.utils.provenance import sha256_file
 
 
 def test_numbered_cache_and_input_checks(tmp_path, monkeypatch):
-    generate = runpy.run_path(str(Path(__file__).parents[1] / "scripts/cache_mot_yolo.py"))["generate"]
+    from applecounter.detect.mot_cache import generate
     images = tmp_path / "img1"
     images.mkdir()
     weights = tmp_path / "w.pt"
@@ -28,7 +26,7 @@ def test_numbered_cache_and_input_checks(tmp_path, monkeypatch):
         def detect(self, image):
             return np.array([[0, 0, 5, 5, image[0, 0, 0] / 100, 0]])
 
-    monkeypatch.setitem(generate.__globals__, "YoloDetector", Detector)
+    monkeypatch.setattr("applecounter.detect.mot_cache.YoloDetector", Detector)
     cv2.imwrite(str(images / "2.png"), np.full((8, 8, 3), 75, np.uint8))
     with pytest.raises(ValueError, match="complete numbered"):
         generate(images, weights, digest, 1280, out)

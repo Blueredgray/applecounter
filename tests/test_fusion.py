@@ -50,10 +50,7 @@ def test_cardinality_wins_over_best_single_iou():
 
 
 def test_mot_coverage(tmp_path):
-    import runpy
-    from pathlib import Path
-
-    compare = runpy.run_path(str(Path(__file__).parents[1] / "scripts/compare_fusion.py"))["compare"]
+    from applecounter.experiments.detections import compare
     meta = {"source_sha256": "a"*64, "video": {"frame_stride": 1}}
     a, b = DetectionCache(meta), DetectionCache(meta)
     a.add(0, A)
@@ -71,11 +68,9 @@ def test_mot_coverage(tmp_path):
 
 
 def test_resolution_protocol_checks():
-    import runpy
-    from pathlib import Path
     from copy import deepcopy
 
-    check = runpy.run_path(str(Path(__file__).parents[1] / "scripts/compare_fusion.py"))["check_resolution_pair"]
+    from applecounter.experiments.detections import check_resolution_pair as check
     a = DetectionCache({"weights_sha256": "a"*64, "device": "cpu",
                         "packages": dict(torch="2", ultralytics="8", python="3", numpy="1"),
                         "detector": {"name": "yolo", "yolo": dict(imgsz=640, conf=.25, iou=.45,

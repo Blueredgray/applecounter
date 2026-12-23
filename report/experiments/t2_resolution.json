@@ -1,0 +1,370 @@
+{
+  "sha256": {
+    "experiments/t2_resolution/compare.py": "1bba5477a076af88719576ac4b68d28b65a0f295da2da46931ea979158650d4e",
+    "experiments/t2_resolution/PLAN.md": "8191f8bcc6a1bfd5588756749628f7b3dd141fe4b98708260dc157ff3b1fe164",
+    "experiments/t2_resolution/infer.py": "a6cdae66b9b149eda06f2c626ec66fbe1180b31838d62610472e6f13b87d6add",
+    "data/external/t2_partner/gt/gt.txt": "3cc7dcf3c4e4995618d4dc794496e2e2bc4dbf2efa6cb1ef5034d6abd1b1b1d7",
+    "experiments/count_audit/audit.py": "67a1ababd8d222f08f2c6373910518b7cc47e10beb1ed7914ef27a288b99eed0",
+    "experiments/bytetrack_t2_replay/replay_trackers.py": "db116dffc87d25ed6c761b71120b0e789178329c0e9ca01035260f404eed24e7",
+    "experiments/bytetrack_t1_replay/run.py": "916def2927c54c3878ac99fa274a736eba8a37c35c36531853e9191b698cab68",
+    "experiments/hota_t2/evaluate.py": "6a634314e58e7de1291b9432e0cef51f41d30e87aa1f8eee5137e6552b92d16f",
+    "VideoFruitCounting/tracking/bytetrack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "VideoFruitCounting/tracking/bytetrack/matching.py": "5ff87779b6b06ea548b3bbac185945e0f88d83569b0e80a6f8128195ff7b41d4",
+    "VideoFruitCounting/tracking/bytetrack/byte_tracker.py": "661d514d24923fa0d18646042789b8be229328b129eadb360fa7a5534ca538da",
+    "VideoFruitCounting/tracking/bytetrack/basetrack.py": "e83b0676c5e46757c0ab1e253f392c6c234690d4dadfcfccc986b07d7bc21aae",
+    "VideoFruitCounting/tracking/bytetrack/kalman_filter.py": "9842d0dd9957c97e312d42e5789441add55082066d87cc051ac768143a46eb39",
+    "experiments/bytetrack_t2_replay/cache_detections.py": "130f47fed42f35370278336e36c73f72613cc4f2f94c7ec7bf19195bbf3955be",
+    "experiments/gap_fill/run.py": "1926117eb25f016711ccbc1c66758b5f1f4ae78b3702dd361942ee36a7a9a574",
+    "applecounter/src/applecounter/detect/cache.py": "67aa9e0993fe4a3a9ebfea2488daeddfc636ca13dc191d2b94519f0d829a16b5",
+    "applecounter/src/applecounter/detect/fusion.py": "be777a35c3469222a88ccadf35ac3aca53dc00f37680c4d026169dbe7f5f7792",
+    "applecounter/src/applecounter/utils/geometry.py": "2ef41f0ebd564c8ebb500b143250a24b2fb089d7e7fbfb7df03338ad792a0d84",
+    "applecounter/src/applecounter/eval/mot.py": "61bf105915381e3f73bdd9cfc13d034f7e7f42ebbddab44e89e591a0d64583c8",
+    "applecounter/src/applecounter/eval/size_recall.py": "84f2595b86479ffbf79271e35a182ba23e4aa7bda8b6e0c64dbca863786dbe09"
+  },
+  "python": "3.11.15",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "motmetrics": "1.4.0",
+    "pandas": "2.3.3"
+  },
+  "stages": {
+    "hota": {
+      "python": "3.9.6",
+      "numpy": "1.23.5",
+      "scipy": "1.10.1",
+      "commit": "12c8791b303e0a0b50f753af204249e622d0281a"
+    },
+    "inference": {
+      "640": {
+        "environment": {
+          "python": "3.9.6",
+          "torch": "2.8.0",
+          "ultralytics": "8.3.0",
+          "platform": "macOS-26.1-arm64-arm-64bit"
+        },
+        "cache": {
+          "file": "detections.jsonl",
+          "sha256": "ad631ddab6dde09bd1221126d9a7cfc94729c4a91af9df5d3a1de1dd1cadb785",
+          "n_frames": 1170,
+          "n_detections": 33057
+        }
+      },
+      "1280": {
+        "environment": {
+          "python": "3.9.6",
+          "torch": "2.8.0",
+          "ultralytics": "8.3.0",
+          "platform": "macOS-26.1-arm64-arm-64bit"
+        },
+        "cache": {
+          "file": "detections.jsonl",
+          "sha256": "7b643624e5218c9375e3dff13fed662977e12ca0c7f75e64bc01b4c89898e928",
+          "n_frames": 1170,
+          "n_detections": 48195
+        }
+      }
+    },
+    "tracker": {
+      "python": "3.9.6",
+      "numpy": "1.26.4",
+      "scipy": "1.13.1"
+    }
+  },
+  "gained_ids": [
+    11,
+    15,
+    34,
+    36,
+    67,
+    85,
+    98,
+    129,
+    130,
+    163,
+    168,
+    310,
+    312,
+    325,
+    335,
+    336,
+    340,
+    343,
+    349,
+    363,
+    376,
+    386,
+    394,
+    430,
+    443,
+    450,
+    477,
+    481,
+    484,
+    487,
+    488,
+    493,
+    503,
+    527,
+    551,
+    589,
+    595,
+    632,
+    649,
+    651,
+    658,
+    708,
+    751,
+    761,
+    771,
+    782,
+    783,
+    784,
+    844
+  ],
+  "lost_ids": [
+    35,
+    51,
+    82,
+    268,
+    301,
+    449,
+    473,
+    482,
+    492,
+    513,
+    548,
+    550,
+    580,
+    600,
+    614,
+    629,
+    630,
+    669,
+    683,
+    687,
+    699,
+    741,
+    749,
+    794,
+    795
+  ],
+  "results": {
+    "640": {
+      "detection": {
+        "limits": [
+          40,
+          80
+        ],
+        "iou_threshold": 0.5,
+        "groups": {
+          "small": {
+            "ids": 18,
+            "covered": 9,
+            "observations": 373,
+            "tp": 33,
+            "recall": 0.08847184986595175,
+            "id_recall": 0.5
+          },
+          "medium": {
+            "ids": 451,
+            "covered": 342,
+            "observations": 19829,
+            "tp": 7619,
+            "recall": 0.38423521105451613,
+            "id_recall": 0.7583148558758315
+          },
+          "large": {
+            "ids": 380,
+            "covered": 320,
+            "observations": 25653,
+            "tp": 14764,
+            "recall": 0.5755272287841579,
+            "id_recall": 0.8421052631578947
+          },
+          "all": {
+            "ids": 849,
+            "covered": 671,
+            "observations": 45855,
+            "tp": 22416,
+            "recall": 0.4888452731436048,
+            "id_recall": 0.790341578327444
+          }
+        },
+        "predictions": 33057,
+        "fp": 10641,
+        "precision": 0.6781014611126237,
+        "f1": 0.5681265206812652
+      },
+      "audit": {
+        "min_length": 1,
+        "support": 1,
+        "tracks": 892,
+        "delta": 43,
+        "pairs": 561,
+        "uncovered": 271,
+        "detected_uncovered": 95,
+        "covered_without_detection": 2,
+        "conflict_gt": 17,
+        "excess_linked": 85,
+        "unsupported": 246,
+        "pair_f1": 0.644457
+      },
+      "observations": 26653,
+      "ids": 892,
+      "mota": 0.23367135535928474,
+      "idf1": 0.4884150714403928,
+      "id_switches": 150,
+      "fp": 7894,
+      "fn": 27096,
+      "n_gt": 849,
+      "HOTA": 0.3851210619962898,
+      "DetA": 0.29640184823514054,
+      "AssA": 0.5095112250582354
+    },
+    "1280": {
+      "detection": {
+        "limits": [
+          40,
+          80
+        ],
+        "iou_threshold": 0.5,
+        "groups": {
+          "small": {
+            "ids": 18,
+            "covered": 11,
+            "observations": 373,
+            "tp": 90,
+            "recall": 0.24128686327077747,
+            "id_recall": 0.6111111111111112
+          },
+          "medium": {
+            "ids": 451,
+            "covered": 377,
+            "observations": 19829,
+            "tp": 8714,
+            "recall": 0.439457360431691,
+            "id_recall": 0.835920177383592
+          },
+          "large": {
+            "ids": 380,
+            "covered": 307,
+            "observations": 25653,
+            "tp": 11984,
+            "recall": 0.46715783728998556,
+            "id_recall": 0.8078947368421052
+          },
+          "all": {
+            "ids": 849,
+            "covered": 695,
+            "observations": 45855,
+            "tp": 20788,
+            "recall": 0.4533420564823901,
+            "id_recall": 0.8186101295641932
+          }
+        },
+        "predictions": 48195,
+        "fp": 27407,
+        "precision": 0.43133105093889407,
+        "f1": 0.4420627325890484
+      },
+      "audit": {
+        "min_length": 1,
+        "support": 1,
+        "tracks": 1347,
+        "delta": 498,
+        "pairs": 592,
+        "uncovered": 243,
+        "detected_uncovered": 91,
+        "covered_without_detection": 2,
+        "conflict_gt": 14,
+        "excess_linked": 111,
+        "unsupported": 644,
+        "pair_f1": 0.539162
+      },
+      "observations": 32707,
+      "ids": 1347,
+      "mota": 0.02944062806673209,
+      "idf1": 0.41376237875817823,
+      "id_switches": 173,
+      "fp": 15592,
+      "fn": 28740,
+      "n_gt": 849,
+      "HOTA": 0.35023007474256895,
+      "DetA": 0.26113947993535913,
+      "AssA": 0.4847670800354186
+    },
+    "blend": {
+      "detection": {
+        "limits": [
+          40,
+          80
+        ],
+        "iou_threshold": 0.5,
+        "groups": {
+          "small": {
+            "ids": 18,
+            "covered": 10,
+            "observations": 373,
+            "tp": 92,
+            "recall": 0.24664879356568364,
+            "id_recall": 0.5555555555555556
+          },
+          "medium": {
+            "ids": 451,
+            "covered": 381,
+            "observations": 19829,
+            "tp": 9564,
+            "recall": 0.48232386908063946,
+            "id_recall": 0.844789356984479
+          },
+          "large": {
+            "ids": 380,
+            "covered": 324,
+            "observations": 25653,
+            "tp": 14605,
+            "recall": 0.5693291232994192,
+            "id_recall": 0.8526315789473684
+          },
+          "all": {
+            "ids": 849,
+            "covered": 715,
+            "observations": 45855,
+            "tp": 24261,
+            "recall": 0.5290807981681387,
+            "id_recall": 0.8421672555948174
+          }
+        },
+        "predictions": 51937,
+        "fp": 27676,
+        "precision": 0.4671236305524,
+        "f1": 0.49617555628272253
+      },
+      "audit": {
+        "min_length": 1,
+        "support": 1,
+        "tracks": 1424,
+        "delta": 575,
+        "pairs": 634,
+        "uncovered": 197,
+        "detected_uncovered": 64,
+        "covered_without_detection": 1,
+        "conflict_gt": 18,
+        "excess_linked": 132,
+        "unsupported": 658,
+        "pair_f1": 0.557853
+      },
+      "observations": 36829,
+      "ids": 1424,
+      "mota": 0.0806237051575619,
+      "idf1": 0.4634270233660684,
+      "id_switches": 222,
+      "fp": 16455,
+      "fn": 25481,
+      "n_gt": 849,
+      "HOTA": 0.3774394879431309,
+      "DetA": 0.29348181391024364,
+      "AssA": 0.4987180346429881
+    }
+  }
+}

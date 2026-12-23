@@ -1,0 +1,144 @@
+{
+  "gt_ids": 939,
+  "sha256": {
+    "data/external/t1_partner/gt/gt.txt": "e92f2ce33cd44f920a7dc48cfa7eb659e849d43a08761f4f67e455d021376cac",
+    "data/external/t1_partner/cache/t1/T1/yolo8n.npz": "2c47c0ddc93f41ba97fae2cfa66d7a81c80907474163b9722b348e6166ab01eb",
+    "data/external/t1_partner/cache/t1/T1/yolo26s.npz": "a02d114ef9358c0be7af81b6fa9c816b3f407d1a9349e5b2d3964fd4da24f8c1",
+    "experiments/count_audit/audit.py": "67a1ababd8d222f08f2c6373910518b7cc47e10beb1ed7914ef27a288b99eed0",
+    "experiments/count_audit/replay_t1.py": "f9015b69d7ca2348c16f4ca3dab7b52ad5144dfb69d8de5b4da7d08dc3d67666",
+    "experiments/bytetrack_t1_replay/run.py": "916def2927c54c3878ac99fa274a736eba8a37c35c36531853e9191b698cab68",
+    "VideoFruitCounting/tracking/bytetrack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "VideoFruitCounting/tracking/bytetrack/basetrack.py": "e83b0676c5e46757c0ab1e253f392c6c234690d4dadfcfccc986b07d7bc21aae",
+    "VideoFruitCounting/tracking/bytetrack/byte_tracker.py": "661d514d24923fa0d18646042789b8be229328b129eadb360fa7a5534ca538da",
+    "VideoFruitCounting/tracking/bytetrack/kalman_filter.py": "9842d0dd9957c97e312d42e5789441add55082066d87cc051ac768143a46eb39",
+    "VideoFruitCounting/tracking/bytetrack/matching.py": "5ff87779b6b06ea548b3bbac185945e0f88d83569b0e80a6f8128195ff7b41d4"
+  },
+  "results": {
+    "yolo8n": {
+      "observations": 22437,
+      "detected_ids": 607,
+      "any_overlap_ids": 607,
+      "results": [
+        {
+          "min_length": 1,
+          "support": 1,
+          "tracks": 560,
+          "delta": -379,
+          "pairs": 447,
+          "uncovered": 473,
+          "detected_uncovered": 142,
+          "covered_without_detection": 1,
+          "conflict_gt": 19,
+          "excess_linked": 43,
+          "unsupported": 70,
+          "pair_f1": 0.596398
+        },
+        {
+          "min_length": 3,
+          "support": 1,
+          "tracks": 530,
+          "delta": -409,
+          "pairs": 439,
+          "uncovered": 481,
+          "detected_uncovered": 150,
+          "covered_without_detection": 1,
+          "conflict_gt": 19,
+          "excess_linked": 40,
+          "unsupported": 51,
+          "pair_f1": 0.597686
+        },
+        {
+          "min_length": 1,
+          "support": 3,
+          "tracks": 560,
+          "delta": -379,
+          "pairs": 420,
+          "uncovered": 504,
+          "detected_uncovered": 172,
+          "covered_without_detection": 0,
+          "conflict_gt": 15,
+          "excess_linked": 40,
+          "unsupported": 100,
+          "pair_f1": 0.560374
+        },
+        {
+          "min_length": 3,
+          "support": 3,
+          "tracks": 530,
+          "delta": -409,
+          "pairs": 420,
+          "uncovered": 504,
+          "detected_uncovered": 172,
+          "covered_without_detection": 0,
+          "conflict_gt": 15,
+          "excess_linked": 40,
+          "unsupported": 70,
+          "pair_f1": 0.571818
+        }
+      ]
+    },
+    "yolo26s": {
+      "observations": 18043,
+      "detected_ids": 549,
+      "any_overlap_ids": 549,
+      "results": [
+        {
+          "min_length": 1,
+          "support": 1,
+          "tracks": 517,
+          "delta": -422,
+          "pairs": 408,
+          "uncovered": 518,
+          "detected_uncovered": 128,
+          "covered_without_detection": 0,
+          "conflict_gt": 13,
+          "excess_linked": 55,
+          "unsupported": 54,
+          "pair_f1": 0.56044
+        },
+        {
+          "min_length": 3,
+          "support": 1,
+          "tracks": 491,
+          "delta": -448,
+          "pairs": 401,
+          "uncovered": 525,
+          "detected_uncovered": 135,
+          "covered_without_detection": 0,
+          "conflict_gt": 13,
+          "excess_linked": 48,
+          "unsupported": 42,
+          "pair_f1": 0.560839
+        },
+        {
+          "min_length": 1,
+          "support": 3,
+          "tracks": 517,
+          "delta": -422,
+          "pairs": 390,
+          "uncovered": 541,
+          "detected_uncovered": 151,
+          "covered_without_detection": 0,
+          "conflict_gt": 8,
+          "excess_linked": 42,
+          "unsupported": 85,
+          "pair_f1": 0.535714
+        },
+        {
+          "min_length": 3,
+          "support": 3,
+          "tracks": 491,
+          "delta": -448,
+          "pairs": 390,
+          "uncovered": 541,
+          "detected_uncovered": 151,
+          "covered_without_detection": 0,
+          "conflict_gt": 8,
+          "excess_linked": 42,
+          "unsupported": 59,
+          "pair_f1": 0.545455
+        }
+      ]
+    }
+  }
+}

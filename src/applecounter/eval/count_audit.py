@@ -5,11 +5,11 @@ from collections import Counter
 from typing import Iterable, Mapping, Sequence
 
 import numpy as np
-from scipy.optimize import linear_sum_assignment
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import maximum_bipartite_matching
 
 from ..utils.geometry import iou_matrix
+from ..utils.matching import match_iou
 
 
 def count_audit(
@@ -45,12 +45,8 @@ def count_audit(
         if not pids or not gids:
             continue
         iou = iou_matrix([gt[g] for g in gids], [boxes[p] for p in pids])
-        # One extra valid match outweighs any difference in summed IoU.
-        scores = np.where(iou >= iou_thr, min(iou.shape) + 1.0 + iou.astype(float), 0)
-        rows, cols = linear_sum_assignment(scores, maximize=True)
-        for i, j in zip(rows, cols):
-            if scores[i, j] > 0:
-                hits[gids[i], pids[j]] += 1
+        for i, j in match_iou(iou, iou_thr):
+            hits[gids[i], pids[j]] += 1
 
     edges = [(g, p) for (g, p), n in hits.items() if n >= min_hits]
     gi = {g: i for i, g in enumerate(sorted(targets))}

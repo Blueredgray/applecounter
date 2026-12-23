@@ -46,10 +46,7 @@ def test_mutual_best_no_two_to_one():
 
 
 def test_stitch_saved_run(tmp_path):
-    import runpy
-    from pathlib import Path
-
-    compare = runpy.run_path(str(Path(__file__).parents[1] / "scripts/compare_gaps.py"))["compare"]
+    from applecounter.experiments.trajectories import compare
     frames = scene([0]*3 + [1]*3)
     (tmp_path / "per_frame.csv").write_text("frame\n0\n1\n2\n3\n4\n5\n")
     with (tmp_path / "tracks_frame.csv").open("w") as tracks, (tmp_path / "gt.txt").open("w") as gt:
